@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relations de Base de Données - Guide Interactif</title>
+    
+    <!-- Bootstrap 5.3.0 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-bg: #0f0f23;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+            --accent-blue: #4facfe;
+            --accent-pink: #f093fb;
+            --accent-green: #00f2fe;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(245, 87, 108, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(79, 172, 254, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundShift 15s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Header */
+        .main-header {
+            padding: 4rem 0 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        .main-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+        
+        .emoji-icon {
+            font-size: 2.5rem;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Section Cards */
+        .section-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeIn 0.6s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .section-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-card:hover::before {
+            opacity: 1;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-card:nth-child(1) { animation-delay: 0.1s; }
+        .section-card:nth-child(2) { animation-delay: 0.2s; }
+        .section-card:nth-child(3) { animation-delay: 0.3s; }
+        .section-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            transition: transform 0.3s ease;
+        }
+        
+        .section-card:hover .section-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+        
+        .icon-1n {
+            background: var(--success-gradient);
+            color: white;
+        }
+        
+        .icon-nm {
+            background: var(--warning-gradient);
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .principle-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--accent-blue);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .principle-box:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+        
+        .principle-text {
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        /* Example Cards */
+        .example-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .example-card::after {
+            content: '👆 Cliquez pour animer';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .example-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(8px);
+        }
+        
+        .example-card:hover::after {
+            opacity: 1;
+        }
+        
+        .example-card.active {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: var(--accent-blue);
+            transform: scale(1.02);
+        }
+        
+        .example-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .example-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent-blue);
+        }
+        
+        .example-life,
+        .example-db {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .example-card.active .example-life {
+            animation: pulse 1s ease-in-out;
+        }
+        
+        .example-card.active .example-db {
+            animation: pulse 1s ease-in-out 0.2s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); background: rgba(102, 126, 234, 0.2); }
+        }
+        
+        .label {
+            font-weight: 700;
+            color: var(--accent-pink);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .relation-arrow {
+            display: inline-block;
+            font-size: 1.2rem;
+            color: var(--accent-blue);
+            margin: 0 0.5rem;
+            animation: arrowBounce 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes arrowBounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        
+        /* Analogy Section */
+        .analogy-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            text-align: center;
+            height: 100%;
+        }
+        
+        .analogy-card:hover {
+            transform: translateY(-10px) rotate(1deg);
+            border-color: var(--accent-green);
+            box-shadow: 0 20px 40px rgba(79, 172, 254, 0.2);
+        }
+        
+        .analogy-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .analogy-card:nth-child(2) .analogy-icon {
+            animation-delay: 0.5s;
+        }
+        
+        .analogy-type {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        .analogy-nm .analogy-type {
+            background: var(--warning-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .analogy-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        /* Important Box */
+        .important-box {
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.15) 0%, rgba(240, 147, 251, 0.15) 100%);
+            border: 2px solid var(--accent-pink);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .important-box::before {
+            content: '⚠️';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            font-size: 8rem;
+            opacity: 0.1;
+        }
+        
+        .important-label {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-pink);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .important-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Code Style */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: var(--accent-green);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Lists */
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        ul li {
+            padding: 0.8rem 0;
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+        
+        ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        /* Interactive Toggle */
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            gap: 1rem;
+        }
+        
+        .toggle-btn {
+            padding: 1rem 2rem;
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        .toggle-btn:hover {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .toggle-btn.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-text {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .footer-emoji {
+            font-size: 2rem;
+            animation: rotate 3s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .main-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section-card {
+                padding: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .example-card::after {
+                display: none;
+            }
+        }
+        
+        /* Scroll Animations */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container py-5">
+        
+        <!-- Header -->
+        <header class="main-header">
+            <div class="emoji-icon">📊</div>
+            <h1 class="main-title">Relations dans une base de données</h1>
+            <p class="main-subtitle">Guide interactif WordPress pour débutants</p>
+        </header>
+        
+        <!-- Toggle Buttons -->
+        <div class="toggle-container">
+            <button class="toggle-btn active" onclick="showSection('all')">
+                <i class="fas fa-th"></i> Tout afficher
+            </button>
+            <button class="toggle-btn" onclick="showSection('1n')">
+                <i class="fas fa-arrow-right"></i> Relation 1:N
+            </button>
+            <button class="toggle-btn" onclick="showSection('nm')">
+                <i class="fas fa-exchange-alt"></i> Relation N:M
+            </button>
+        </div>
+        
+        <!-- Section 1:N -->
+        <div class="section-card scroll-reveal" id="section-1n">
+            <div class="section-header">
+                <div class="section-icon icon-1n">1:N</div>
+                <div>
+                    <h2 class="section-title">🔹 Relation 1:N (un à plusieurs)</h2>
+                </div>
+            </div>
+            
+            <div class="principle-box">
+                <strong class="label">Principe :</strong>
+                <p class="principle-text">Un élément peut être lié à plusieurs autres, mais chaque autre élément n'est lié qu'à un seul du premier.</p>
+            </div>
+            
+            <h3 class="mt-4 mb-3" style="color: var(--accent-blue); font-weight: 700;">
+                <i class="fas fa-lightbulb"></i> Exemples dans le schéma :
+            </h3>
+            
+            <!-- Example 1 -->
+            <div class="example-card" onclick="toggleExample(this)">
+                <h4 class="example-title">
+                    <span class="example-number">1</span>
+                    <code>wp_posts</code> <span class="relation-arrow">→</span> <code>wp_postmeta</code> (1:N)
+                </h4>
+                
+                <div class="example-life">
+                    <strong class="label">📝 Dans la vie :</strong>
+                    <p>Un article de blog peut avoir plusieurs informations supplémentaires (auteur, date, tags...)</p>
+                </div>
+                
+                <div class="example-db">
+                    <strong class="label">💾 En base de données :</strong>
+                    <ul>
+                        <li>1 article (post) = plusieurs métadonnées (postmeta)</li>
+                        <li>Mais 1 métadonnée appartient à 1 seul article</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Example 2 -->
+            <div class="example-card" onclick="toggleExample(this)">
+                <h4 class="example-title">
+                    <span class="example-number">2</span>
+                    <code>wp_users</code> <span class="relation-arrow">→</span> <code>wp_usermeta</code> (1:N)
+                </h4>
+                
+                <div class="example-life">
+                    <strong class="label">📝 Dans la vie :</strong>
+                    <p>Un utilisateur a plusieurs informations (nom, prénom, téléphone, adresse...)</p>
+                </div>
+                
+                <div class="example-db">
+                    <strong class="label">💾 En base de données :</strong>
+                    <ul>
+                        <li>1 utilisateur = plusieurs métadonnées</li>
+                        <li>Mais 1 métadonnée appartient à 1 seul utilisateur</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Example 3 -->
+            <div class="example-card" onclick="toggleExample(this)">
+                <h4 class="example-title">
+                    <span class="example-number">3</span>
+                    <code>wp_posts</code> <span class="relation-arrow">→</span> <code>wp_comments</code> (1:N)
+                </h4>
+                
+                <div class="example-life">
+                    <strong class="label">📝 Dans la vie :</strong>
+                    <p>Un article peut recevoir plusieurs commentaires</p>
+                </div>
+                
+                <div class="example-db">
+                    <strong class="label">💾 En base de données :</strong>
+                    <ul>
+                        <li>1 article = plusieurs commentaires</li>
+                        <li>Mais 1 commentaire est sur 1 seul article</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section N:M -->
+        <div class="section-card scroll-reveal" id="section-nm">
+            <div class="section-header">
+                <div class="section-icon icon-nm">N:M</div>
+                <div>
+                    <h2 class="section-title">🔸 Relation N:M (Plusieurs à Plusieurs)</h2>
+                </div>
+            </div>
+            
+            <div class="principle-box" style="border-left-color: var(--accent-pink);">
+                <strong class="label">Principe :</strong>
+                <p class="principle-text">Un élément peut être lié à plusieurs autres, ET chaque autre peut aussi être lié à plusieurs du premier.</p>
+            </div>
+            
+            <h3 class="mt-4 mb-3" style="color: var(--accent-pink); font-weight: 700;">
+                <i class="fas fa-lightbulb"></i> Exemple dans le schéma :
+            </h3>
+            
+            <!-- Example N:M -->
+            <div class="example-card" onclick="toggleExample(this)">
+                <h4 class="example-title" style="color: var(--accent-pink);">
+                    <span class="example-number">1</span>
+                    <code>wp_posts</code> <span class="relation-arrow">↔</span> <code>wp_terms</code> (N:M) 
+                    via <code>wp_term_relationships</code>
+                </h4>
+                
+                <div class="example-life">
+                    <strong class="label">📝 Dans la vie :</strong>
+                    <ul>
+                        <li>Un article peut avoir plusieurs catégories/tags</li>
+                        <li>Une catégorie peut contenir plusieurs articles</li>
+                    </ul>
+                </div>
+                
+                <div class="example-db">
+                    <strong class="label">💾 En base de données :</strong>
+                    <ul>
+                        <li>1 article peut avoir 3 tags : "PHP", "WordPress", "Tutoriel"</li>
+                        <li>Le tag "PHP" peut être sur 50 articles différents</li>
+                    </ul>
+                </div>
+                
+                <div class="important-box">
+                    <div class="important-label">
+                        <i class="fas fa-exclamation-triangle"></i> Important :
+                    </div>
+                    <p class="important-text">
+                        Pour créer une relation N:M, on utilise une <strong>table intermédiaire</strong> 
+                        (<code>wp_term_relationships</code>) qui fait le lien entre les deux tables.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analogies Section -->
+        <div class="section-card scroll-reveal">
+            <div class="section-header">
+                <div class="section-icon" style="background: var(--warning-gradient);">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div>
+                    <h2 class="section-title">🎯 Analogie simple</h2>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-6 mb-4">
+                    <div class="analogy-card analogy-1n">
+                        <div class="analogy-icon">👨‍🏫📚</div>
+                        <h3 class="analogy-type">1:N</h3>
+                        <p class="analogy-description">
+                            Comme un <strong>professeur</strong> et ses <strong>élèves</strong><br><br>
+                            <span class="relation-arrow">→</span> 1 professeur → plusieurs élèves<br>
+                            <span class="relation-arrow">→</span> Chaque élève a 1 seul professeur principal
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="analogy-card analogy-nm">
+                        <div class="analogy-icon">👨‍🎓📖</div>
+                        <h3 class="analogy-type">N:M</h3>
+                        <p class="analogy-description">
+                            Comme des <strong>étudiants</strong> et des <strong>cours</strong><br><br>
+                            <span class="relation-arrow">↔</span> 1 étudiant → plusieurs cours<br>
+                            <span class="relation-arrow">↔</span> 1 cours → plusieurs étudiants
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="footer-text">Voilà ! C'est aussi simple que ça !</p>
+            <div class="footer-emoji">😊</div>
+        </footer>
+        
+    </div>
+    
+    <!-- Bootstrap 5.3.0 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Toggle Example Cards Animation
+        function toggleExample(element) {
+            element.classList.toggle('active');
+            
+            // Remove active class from other cards
+            const allCards = document.querySelectorAll('.example-card');
+            allCards.forEach(card => {
+                if (card !== element) {
+                    card.classList.remove('active');
+                }
+            });
+        }
+        
+        // Show/Hide Sections
+        function showSection(section) {
+            const section1n = document.getElementById('section-1n');
+            const sectionNm = document.getElementById('section-nm');
+            const buttons = document.querySelectorAll('.toggle-btn');
+            
+            // Reset all buttons
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (section === 'all') {
+                section1n.style.display = 'block';
+                sectionNm.style.display = 'block';
+                buttons[0].classList.add('active');
+            } else if (section === '1n') {
+                section1n.style.display = 'block';
+                sectionNm.style.display = 'none';
+                buttons[1].classList.add('active');
+            } else if (section === 'nm') {
+                section1n.style.display = 'none';
+                sectionNm.style.display = 'block';
+                buttons[2].classList.add('active');
+            }
+            
+            // Scroll to top smoothly
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Scroll Reveal Animation
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('revealed');
+                }
+            });
+        }
+        
+        // Event Listeners
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+        
+        // Initial reveal
+        revealOnScroll();
+        
+        // Add click ripple effect to cards
+        document.querySelectorAll('.example-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                const ripple = document.createElement('div');
+                ripple.style.position = 'absolute';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                ripple.style.background = 'rgba(79, 172, 254, 0.6)';
+                ripple.style.borderRadius = '50%';
+                ripple.style.left = e.clientX - this.getBoundingClientRect().left - 10 + 'px';
+                ripple.style.top = e.clientY - this.getBoundingClientRect().top - 10 + 'px';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                ripple.style.pointerEvents = 'none';
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        // Add ripple animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(20);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') showSection('1n');
+            if (e.key === '2') showSection('nm');
+            if (e.key === '0') showSection('all');
+        });
+        
+        // Add tooltip on hover for keyboard shortcuts
+        console.log('💡 Raccourcis clavier : 0 = Tout, 1 = 1:N, 2 = N:M');
+    </script>
+    
+</body>
+</html>
